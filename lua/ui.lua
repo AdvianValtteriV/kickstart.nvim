@@ -47,17 +47,29 @@ gitsigns.setup {
 	    end
 	end, { desc = 'Jump to previous git [c]hange', buf = bufnr })
 
+    local function map(mode, l, r, opts)
+        opts = opts or {}
+        opts.buffer = bufnr
+        vim.keymap.set(mode, l, r, opts)
+    end
+
+    -- normal mode 
+    map('n', '<leader>gp', function()
+        gitsigns.nav_hunk 'prev'
+    end,
+        { buffer = bufnr, desc = '[G]o to [P]revious Hunk' })
+    map('n', '<leader>gn', function () gitsigns.nav_hunk 'next' end, { buffer = bufnr, desc = '[G]o to [N]ext Hunk' })
 	-- Visual mode actions
-	vim.keymap.set('v', '<leader>hs', function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [s]tage hunk', buf = bufnr })
-	vim.keymap.set('v', '<leader>hr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [r]eset hunk', buf = bufnr })
+	vim.keymap.set('v', '<leader>ghs', function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [s]tage hunk', buf = bufnr })
+	vim.keymap.set('v', '<leader>ghr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [r]eset hunk', buf = bufnr })
 	-- Normal mode actions
-	vim.keymap.set('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'git [s]tage hunk', buf = bufnr })
-	vim.keymap.set('n', '<leader>hr', gitsigns.reset_hunk, { desc = 'git [r]eset hunk', buf = bufnr })
+	vim.keymap.set('n', '<leader>ghs', gitsigns.stage_hunk, { desc = 'git [s]tage hunk', buf = bufnr })
+	vim.keymap.set('n', '<leader>ghr', gitsigns.reset_hunk, { desc = 'git [r]eset hunk', buf = bufnr })
 	vim.keymap.set('n', '<leader>hS', gitsigns.stage_buffer, { desc = 'git [S]tage buffer', buf = bufnr })
 	vim.keymap.set('n', '<leader>hR', gitsigns.reset_buffer, { desc = 'git [R]eset buffer', buf = bufnr })
 	vim.keymap.set('n', '<leader>hp', gitsigns.preview_hunk, { desc = 'git [p]review hunk', buf = bufnr })
 	vim.keymap.set('n', '<leader>hi', gitsigns.preview_hunk_inline, { desc = 'git preview hunk [i]nline', buf = bufnr })
-	vim.keymap.set('n', '<leader>hb', function() gitsigns.blame_line { full = true } end, { desc = 'git [b]lame line', buf = bufnr })
+	vim.keymap.set('n', '<leader>ghb', function() gitsigns.blame_line { full = true } end, { desc = 'git [b]lame line', buf = bufnr })
 	vim.keymap.set('n', '<leader>hd', gitsigns.diffthis, { desc = 'git [d]iff against index', buf = bufnr })
 	vim.keymap.set('n', '<leader>hD', function() gitsigns.diffthis '~' end, { desc = 'git [D]iff against last commit', buf = bufnr })
 	vim.keymap.set('n', '<leader>hQ', function() gitsigns.setqflist 'all' end, { desc = 'git hunk [Q]uickfix list (all files in repo)', buf = bufnr })
@@ -100,96 +112,14 @@ require('tokyonight').setup {
 }
 
 vim.pack.add({
-    "https://github.com/scottmckendry/cyberdream.nvim",
-})
-require("cyberdream").setup({
-    -- Set light or dark variant
-    variant = "default", -- use "light" for the light variant, "muted" for a softer dark variant. Also accepts "auto" to set dark or light colors based on the current value of `vim.o.background`
-
-    -- Enable transparent background
-    transparent = false,
-
-    -- Reduce the overall saturation of colours for a more muted look
-    saturation = 0.9, -- accepts a value between 0 and 1. 0 will be fully desaturated (greyscale) and 1 will be the full color (default)
-
-    -- Enable italics comments
-    italic_comments = false,
-
-    -- Replace all fillchars with ' ' for the ultimate clean look
-    hide_fillchars = false,
-
-    -- Apply a modern borderless look to pickers like Telescope, Snacks Picker & Fzf-Lua
-    borderless_pickers = false,
-
-    -- Set terminal colors used in `:terminal`
-    terminal_colors = true,
-
-    -- Improve start up time by caching highlights. Generate cache with :CyberdreamBuildCache and clear with :CyberdreamClearCache
-    cache = false,
-
-    -- Override highlight groups with your own colour values
-    highlights = {
-        -- Highlight groups to override, adding new groups is also possible
-        -- See `:h highlight-groups` for a list of highlight groups or run `:hi` to see all groups and their current values
-
-        -- Example:
-        Comment = { fg = "#696969", bg = "NONE", italic = true },
-
-        -- More examples can be found in `lua/cyberdream/extensions/*.lua`
-    },
-
-    -- Override a highlight group entirely using the built-in colour palette
-    -- overrides = function(colors) -- NOTE: This function nullifies the `highlights` option
-    --     -- Example:
-    --     return {
-    --         Comment = { fg = colors.green, bg = "NONE", italic = true },
-    --         ["@property"] = { fg = colors.magenta, bold = true },
-    --     }
-    -- end,
-
-    -- -- Override colors
-    -- colors = {
-    --     -- For a list of colors see `lua/cyberdream/colours.lua`
-    --
-    --     -- Override colors for both light and dark variants
-    --     bg = "#000000",
-    --     green = "#00ff00",
-    --
-    --     -- If you want to override colors for light or dark variants only, use the following format:
-    --     dark = {
-    --         magenta = "#ff00ff",
-    --         fg = "#eeeeee",
-    --     },
-    --     light = {
-    --         red = "#ff5c57",
-    --         cyan = "#5ef1ff",
-    --     },
-    -- },
-
-    -- Disable or enable colorscheme extensions
-    extensions = {
-        telescope = true,
-        notify = true,
-        mini = true,
-    },
-
-    -- Alternatively, you can use 'default' to set all extensions at once
-    -- cache = true, -- Use cache for fastest loads
-    -- extensions = {
-    --     default = false, -- Disable all by default
-    --     base = true, -- Enable all built-in hl groups (you probably want this)
-    --
-    --     -- Now enable only what you want to use
-    --     telescope = true,
-    --     cmp = true,
-    --     gitsigns = true,
-    -- },
+    "https://github.com/sainnhe/sonokai",
 })
 
 -- Load the colorscheme here.
 -- Like many other themes, this one has different styles, and you could load
 -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-vim.cmd.colorscheme 'cyberdream'
+vim.g.sonokai_style = 'shusia'
+vim.cmd.colorscheme 'sonokai'
 
 -- Highlight todo, notes, etc in comments
 vim.pack.add { 'https://github.com/folke/todo-comments.nvim' }
